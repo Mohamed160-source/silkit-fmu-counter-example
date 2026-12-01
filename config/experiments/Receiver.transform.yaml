@@ -1,0 +1,13 @@
+# After a sample arrives, the importer applies value = Factor * raw + Offset
+# and casts back to Int32. Sender value 3 becomes 31.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "Counter"
+    Transformation:
+      Factor: 10
+      Offset: 1

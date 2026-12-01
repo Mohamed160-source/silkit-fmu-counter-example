@@ -1,0 +1,14 @@
+# No publisher on this topic, and in_val is set to 42 during initialization.
+# Every doStep therefore prints 42. Use it together with the default sender
+# config: the sender still publishes on "Counter", and this receiver ignores it.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+Parameters:
+  - VariableName: in_val
+    Value: 42
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "NotTheCounter"

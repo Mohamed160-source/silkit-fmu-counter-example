@@ -1,0 +1,10 @@
+# Match Sender.step-10ms.yaml. Both participants must request the same step
+# for the printed times to line up one-for-one.
+
+Version: 2
+StepSize: 10000000
+StopTime: 0.1
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "Counter"

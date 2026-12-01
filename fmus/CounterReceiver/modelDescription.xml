@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fmiModelDescription
+  fmiVersion="3.0"
+  modelName="CounterReceiver"
+  instantiationToken="counter-receiver-1"
+  description="Co-Simulation FMU that reads an Int32 input and prints it. Meant to subscribe to a SIL Kit topic through the Vector FMU Importer."
+  author="SIL Kit FMU counter example"
+  version="1.0"
+  copyright="Copyright (c) 2026. Example code is MIT; see the repository LICENSE."
+  license="MIT"
+  generationTool="sil-kit-fmu-counter"
+  generationDateAndTime="2026-12-01T00:00:00Z"
+  variableNamingConvention="flat">
+
+  <CoSimulation
+    modelIdentifier="CounterReceiver"
+    needsExecutionTool="false"
+    canHandleVariableCommunicationStepSize="true"
+    canBeInstantiatedOnlyOncePerProcess="false"
+    canGetAndSetFMUState="false"
+    canSerializeFMUState="false"
+    providesDirectionalDerivatives="false"
+    providesAdjointDerivatives="false"
+    providesPerElementDependencies="false"
+    providesIntermediateUpdate="false"
+    mightReturnEarlyFromDoStep="false"
+    canReturnEarlyAfterIntermediateUpdate="false"
+    hasEventMode="false"
+    providesEvaluateDiscreteStates="false"/>
+
+  <LogCategories>
+    <Category name="logEvents" description="One line per communication step."/>
+    <Category name="logStatusError" description="FMU errors."/>
+    <Category name="logAll" description="All log categories."/>
+  </LogCategories>
+
+  <DefaultExperiment startTime="0" stopTime="1" stepSize="0.1"/>
+
+  <ModelVariables>
+    <Float64
+      name="time"
+      valueReference="0"
+      description="Independent variable. Tracks the communication time in seconds."
+      causality="independent"
+      variability="continuous"/>
+    <Int32
+      name="in_val"
+      valueReference="1"
+      description="Latest Int32 written by the importer before doStep. Compiled default is 0, which matches this start value."
+      causality="input"
+      variability="discrete"
+      start="0"/>
+  </ModelVariables>
+
+  <ModelStructure/>
+</fmiModelDescription>

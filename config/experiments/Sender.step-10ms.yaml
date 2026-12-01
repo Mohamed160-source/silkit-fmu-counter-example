@@ -1,0 +1,11 @@
+# 10 ms steps, stop at 0.1 s (ten steps). Use with Receiver.step-10ms.yaml.
+# Virtual time in synchronized mode still runs as fast as the two FMUs allow.
+# The step size changes simulation time, not the wall clock, in that mode.
+
+Version: 2
+StepSize: 10000000
+StopTime: 0.1
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: out_val
+    TopicName: "Counter"

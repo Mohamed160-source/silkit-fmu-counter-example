@@ -1,0 +1,13 @@
+# Same link as the default sender, but the counter starts at 100.
+# The first doStep therefore sends 101.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+Parameters:
+  - VariableName: start_count
+    Value: 100
+VariableMappings:
+  - VariableName: out_val
+    TopicName: "Counter"
