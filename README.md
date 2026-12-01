@@ -55,12 +55,12 @@ config/Sender.importer.yaml
 config/Receiver.importer.yaml
 config/experiments/          the variations described below
 cmake/                       MinGW toolchain and FMU zip helper
-scripts/build.sh             Linux build, plus a Windows DLL via mingw-w64
-scripts/build.ps1            Windows build (also build.bat)
+scripts/build.sh             Linux build, plus a Windows x64 DLL via mingw-w64
+scripts/build.bat            Windows x64 build (Visual Studio -A x64, or MinGW)
 scripts/run.sh               registry + both importers + system controller
-scripts/run.ps1              same on Windows (also run.bat)
+scripts/run.bat              same on Windows
 scripts/fetch-deps.sh        download SIL Kit and the FMU Importer
-scripts/fetch-deps.ps1
+scripts/fetch-deps.bat       Windows x64 downloads
 scripts/validate.py          fmpy validate + standalone simulate
 prebuilt/                    FMUs with Windows and Linux binaries
 ```
@@ -83,7 +83,7 @@ The 1.8.1 importer ships its own `libSilKit.so` / `SilKit.dll` and logs `SilKitV
 - SIL Kit 5.0.8. Either the per-machine MSI `SilKit-5.0.8.msi` (installs under `SIL Kit`) or the zip `SilKit-5.0.8-Win-x86_64-VS2019.zip`. The tools are `sil-kit-registry.exe` and `sil-kit-system-controller.exe` in the `bin` folder.
 - FMU Importer 1.8.1, the xPlatform x64 zip. Use `FmuImporter.exe`. `SilKit.dll` sits next to it; leave it there.
 - .NET 10 runtime, as above. A Visual Studio 2026 install that includes .NET 10 also satisfies this.
-- To compile: CMake 3.16 or newer, and either Visual Studio 2022 or newer with the Desktop C++ workload, or MinGW-w64 (gcc targeting x86_64). `scripts/build.ps1` runs CMake with the default generator.
+- To compile: CMake 3.16 or newer, and either Visual Studio 2022 or newer with the Desktop C++ workload, or MinGW-w64 (gcc targeting x86_64). `scripts\build.bat` configures with `cmake -A x64`, and falls back to `cmake/mingw-w64-x86_64.cmake` when that generator is not available.
 - Optional, for `scripts/validate.py`: Python 3 and `pip install fmpy`.
 
 ### Linux
@@ -94,16 +94,14 @@ Tested on Ubuntu 24.04 x64 with gcc 13, CMake 3.28, and the .NET 10.0.15 runtime
 
 From the repository root.
 
-Windows (PowerShell):
+Windows (Command Prompt):
 
-```powershell
-.\scripts\fetch-deps.ps1
-$env:SILKIT_HOME = (Resolve-Path .\third_party\dist\sil-kit\*\SilKit).Path
-$env:FMU_IMPORTER = (Resolve-Path .\third_party\dist\fmu-importer\*\FmuImporter.exe).Path
-.\scripts\run.ps1
+```bat
+scripts\fetch-deps.bat
+scripts\run.bat
 ```
 
-If the MSI installed SIL Kit, point `SILKIT_HOME` at that folder instead (the one that contains `bin\sil-kit-registry.exe`). `dotnet --list-runtimes` must show `Microsoft.NETCore.App` 10.x before `FmuImporter.exe` will start.
+`fetch-deps.bat` unpacks SIL Kit and the importer under `third_party\dist`, and `run.bat` searches there. If the MSI installed SIL Kit, set `SILKIT_HOME` to that folder (the one that contains `bin\sil-kit-registry.exe`) before `scripts\run.bat`. `dotnet --list-runtimes` must show `Microsoft.NETCore.App` 10.x before `FmuImporter.exe` will start.
 
 Linux:
 
@@ -114,7 +112,7 @@ export PATH="$DOTNET_ROOT:$PATH"
 ./scripts/run.sh
 ```
 
-`run.sh` / `run.ps1` look for the tools in `SILKIT_HOME`, `FMU_IMPORTER`, `third_party/dist/`, and then `PATH`. They prefer `build/CounterSender.fmu` when it exists, otherwise `prebuilt/CounterSender.fmu`.
+`run.sh` / `run.bat` look for the tools in `SILKIT_HOME`, `FMU_IMPORTER`, `third_party/dist/`, and then `PATH`. They prefer `build/CounterSender.fmu` when it exists, otherwise `prebuilt/CounterSender.fmu`. `run.bat` stops `sil-kit-registry.exe`, `sil-kit-system-controller.exe`, and `FmuImporter.exe` by image name when it finishes, so do not run it beside another SIL Kit session that uses those same executables.
 
 What the script starts, in order:
 
@@ -131,15 +129,13 @@ Override the port with `REGISTRY_PORT` if 8500 is taken. The script rewrites a c
 
 ## Build
 
-Windows:
+Windows, from a Command Prompt in the repository root:
 
-```powershell
-.\scripts\build.ps1
+```bat
+scripts\build.bat
 ```
 
-or `scripts\build.bat`, which calls the PowerShell script with `-ExecutionPolicy Bypass`.
-
-The script configures CMake, builds `CounterSender.dll` and `CounterReceiver.dll`, and packs `build\CounterSender.fmu` and `build\CounterReceiver.fmu`. If `prebuilt\` already contains a Linux `.so`, that binary is copied into the new FMU so a Windows rebuild does not drop the Linux half.
+That configures a 64-bit build (`cmake -A x64`, or the x86_64 MinGW toolchain if Visual Studio is not the generator), builds `CounterSender.dll` and `CounterReceiver.dll`, and packs `build\CounterSender.fmu` and `build\CounterReceiver.fmu`. The FMI folder inside the FMU is `binaries/x86_64-windows`. If `prebuilt\` already contains a Linux `.so`, that binary is copied into the new FMU so a Windows rebuild does not drop the Linux half.
 
 Linux, including a MinGW Windows DLL when the cross compiler is installed:
 
@@ -242,7 +238,13 @@ Setting `start_count` to 100 confirms which value that first sample is. The send
 
 ## Experiments
 
-Run them from the repository root. Linux examples are shown; on PowerShell set the same environment variables and run `.\scripts\run.ps1`. Each command replaces `logs/`.
+Run them from the repository root. Linux examples are shown. In Command Prompt, set the same variables and run `scripts\run.bat`. Those `set` values stay in that window until you change them. Each command replaces `logs/`.
+
+```bat
+set SENDER_CONFIG=%CD%\config\experiments\Sender.step-10ms.yaml
+set RECEIVER_CONFIG=%CD%\config\experiments\Receiver.step-10ms.yaml
+scripts\run.bat
+```
 
 ### Change the step size
 
@@ -361,7 +363,7 @@ On Ubuntu 24.04 x64, with SIL Kit 5.0.8 (`sil-kit-registry` and `sil-kit-system-
 
 Not verified here:
 
-- The Windows DLL was not loaded on Windows, and `scripts/build.ps1`, `scripts/run.ps1`, and `scripts/fetch-deps.ps1` were not executed there. The DLL was cross-compiled with mingw-w64 on Ubuntu. An MSVC build of the same sources was not run.
+- The Windows DLL was not loaded on Windows, and `scripts\build.bat`, `scripts\run.bat`, and `scripts\fetch-deps.bat` were not executed there. The DLL was cross-compiled with x86_64 mingw-w64 on Ubuntu. An MSVC x64 build of the same sources was not run.
 - The `WriteFile` fallback that covers a MinGW DLL whose `stdout` is not the .NET console was not exercised. On Linux, `printf`/`fflush` and the FMI logger both showed up on the importer's stdout, which is the log excerpt above.
 - `scripts/fetch-deps.sh` was checked for its "already downloaded" path. The zip checksums in that script match the GitHub release assets for SIL Kit 5.0.8 (Ubuntu 22.04 and 24.04) and FMU Importer 1.8.1 xPlatform x64; the Windows zip checksum matches the 5.0.8 Win64 VS2019 asset.
 
