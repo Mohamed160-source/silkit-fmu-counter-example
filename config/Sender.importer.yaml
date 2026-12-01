@@ -1,0 +1,12 @@
+# CounterSender. out_val is published on the SIL Kit topic "Counter".
+# StepSize is nanoseconds (100 ms). StopTime is seconds.
+# Version 2 is the schema the FMU Importer 1.x reads.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+# The FMU also has an independent variable named time. Leave it off the bus.
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: out_val
+    TopicName: "Counter"

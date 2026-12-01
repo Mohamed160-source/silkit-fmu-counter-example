@@ -1,0 +1,13 @@
+Description: >
+  Shared participant configuration for both FMU Importer processes.
+  Do not set ParticipantName here. That field overrides the name passed
+  with -p, and both importers would join as the same participant.
+
+Middleware:
+  RegistryUri: silkit://localhost:8500
+
+Logging:
+  Sinks:
+    - Type: Stdout
+      Level: Info
+      Format: Simple

@@ -1,0 +1,10 @@
+# CounterReceiver. in_val subscribes to the same topic the sender publishes.
+# Keep StepSize and StopTime identical to Sender.importer.yaml.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "Counter"
