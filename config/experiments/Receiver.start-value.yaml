@@ -1,0 +1,16 @@
+# Writes 42 into in_val during initialization.
+# With the topic connected, the importer overwrites in_val with the SIL Kit
+# sample before the first doStep, so 42 may never be printed. Point TopicName
+# at a topic nobody publishes (see Receiver.wrong-topic.yaml) to see 42 on
+# every step.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+Parameters:
+  - VariableName: in_val
+    Value: 42
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "Counter"

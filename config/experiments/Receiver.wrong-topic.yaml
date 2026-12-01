@@ -1,0 +1,10 @@
+# Subscribes to a topic the sender does not publish. in_val stays at its
+# initial value for the whole run.
+
+Version: 2
+StepSize: 100000000
+StopTime: 1.0
+IgnoreUnmappedVariables: true
+VariableMappings:
+  - VariableName: in_val
+    TopicName: "NotTheCounter"
